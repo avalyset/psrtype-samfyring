@@ -1,0 +1,57 @@
+STIKKPRØVE — tolv døgn 2023 per sone, FI som sensus 2021–2024
+TREFF etter PREREG-v1 §2.1 (samme dokument); omklassifisering etter §2.2
+
+sone        døgn  tomme  enheter  TREFF  omklass.   psrTyper i sonen
+AT            12      0       35      0         0   Fossil Gas, Fossil Hard coal, Hydro Pumped, Hydro RoR, Hydro Reser
+BE            12      0       46      0         0   Biomass, Fossil Gas, Hydro Pumped, Nuclear, Wind Offshore
+CZ            12      0       39      0         0   Lignite, Fossil Gas, Fossil Hard coal, Hydro Pumped, Nuclear
+DE-AT-LU       0     12        0      0         0   
+DE-LU          0     12        0      0         0   
+DK1            0     12        0      0         0   
+ES            12      0      173      0        11   Fossil Gas, Fossil Hard coal, Hydro Pumped, Hydro Reservoir, Nucle
+      omklassifisering: MUELA 1G (18WMUE1-12345-FP): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 2G (18WMUE2-12345-FF): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 3G (18WMUE3-12345-F5): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 4G (18WMUE4-123456-6): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 5G (18WMUE5-123456-X): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 6G (18WMUE6-123456-N): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 7G (18WMUE7-123456-D): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: SALLENT 1G (18WSLT1-12345-F1): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: SALLENT 2G (18WSLT2-12345-FS): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: SALLENT 3G (18WSLT3-12345-FI): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: SALLENT 4G (18WSLT4-12345-F8): ['Hydro Pumped', 'Hydro Reservoir']
+FI          1461      0       36      0         0   Biomass, Fossil Gas, Fossil Hard coal, Fossil Oil, Fossil Peat, Nu
+FR            12      0      151      0         0   Biomass, Fossil Gas, Fossil Hard coal, Fossil Oil, Hydro Pumped, H
+GB             0     12        0      0         0   
+IE_SEM         0     12        0      0         0   
+IT            12      0      163      0         0   Coal-derived gas, Fossil Gas, Fossil Hard coal, Fossil Oil, Geothe
+NL            12      0       43      0         0   Biomass, Fossil Gas, Fossil Hard coal, Nuclear, Other
+PL            12      0      120      0         0   Biomass, Lignite, Fossil Gas, Fossil Hard coal, Hydro Pumped, Hydr
+PT            12      0       73      0         0   Fossil Gas, Hydro Pumped, Hydro RoR, Hydro Reservoir
+SE3            0     12        0      0         0   
+
+SUM                          879      0        11
+
+
+SENSUS — alle døgn. ES 2023 · PL/NL/CZ 2023 · GB 1.1.–31.5.2021 · DK kontrollområde 2023
+
+sone        døgn  tomme  enheter  TREFF  omklass.   psrTyper i sonen
+CZ           365      0       39      0         0   Lignite, Fossil Gas, Fossil Hard coal, Hydro Pumped, Nuclear
+DK-CA        365      0       25      0         0   Biomass, Fossil Gas, Fossil Hard coal, Fossil Oil, Solar, Wind Off
+ES           365      0      174      0        11   Fossil Gas, Fossil Hard coal, Hydro Pumped, Hydro Reservoir, Nucle
+      omklassifisering: MUELA 1G (18WMUE1-12345-FP): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 2G (18WMUE2-12345-FF): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 3G (18WMUE3-12345-F5): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 4G (18WMUE4-123456-6): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 5G (18WMUE5-123456-X): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 6G (18WMUE6-123456-N): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: MUELA 7G (18WMUE7-123456-D): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: SALLENT 1G (18WSLT1-12345-F1): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: SALLENT 2G (18WSLT2-12345-FS): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: SALLENT 3G (18WSLT3-12345-FI): ['Hydro Pumped', 'Hydro Reservoir']
+      omklassifisering: SALLENT 4G (18WSLT4-12345-F8): ['Hydro Pumped', 'Hydro Reservoir']
+GB           113     38      268      0         0   Biomass, Fossil Gas, Fossil Hard coal, Fossil Oil, Hydro Pumped, H
+NL           365      0       43      0         0   Biomass, Fossil Gas, Fossil Hard coal, Nuclear, Other
+PL           365      0      120      0         0   Biomass, Lignite, Fossil Gas, Fossil Hard coal, Hydro Pumped, Hydr
+
+SUM                          669      0        11
