@@ -1,0 +1,17 @@
+STYRKE — systematisk utvalg (den 15. i hver måned 2023) mot tilfeldige døgn (PREREG-v1 §3)
+
+ varighet  tilfeldig (§3)   systematisk
+   1 døgn          96.8%         96.7%
+   7 døgn          79.3%         77.0%
+  14 døgn          62.5%         54.0%
+  28 døgn          38.4%          7.9%
+  30 døgn          35.7%          1.9%
+  31 døgn          34.5%          0.0%
+
+Andel døgn med dobbeltføring, spredt uavhengig (lik for begge utvalg):
+      25%         3.168%
+      50%         0.024%
+      80%         0.000%
+
+Utvalgsdøgn (dag i året): [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349]
+Antakelse: sammenhengende fenomen med likt fordelt startdøgn, sirkulært år.
