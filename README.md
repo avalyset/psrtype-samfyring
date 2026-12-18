@@ -757,7 +757,7 @@ omklassifisering over tid.** Ikke observasjonen, og ikke metoden.
 
 | | DOI |
 |---|---|
-| **Denne versjonen** (v1.4.0) | [10.5281/zenodo.22726238](https://doi.org/10.5281/zenodo.22726238) (konsept-DOI) |
+| **Denne versjonen** (v1.4.0) | [10.5281/zenodo.25380483](https://doi.org/10.5281/zenodo.25380483) |
 | Forrige versjon (v1.3.2) | [10.5281/zenodo.24019534](https://doi.org/10.5281/zenodo.24019534) |
 | Forrige versjon (v1.3.1) | [10.5281/zenodo.22733391](https://doi.org/10.5281/zenodo.22733391) |
 | Forrige versjon (v1.3.0) | [10.5281/zenodo.22733096](https://doi.org/10.5281/zenodo.22733096) |
