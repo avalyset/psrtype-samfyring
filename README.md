@@ -1,14 +1,50 @@
 # psrtype-samfyring
 
-**ENTSO-Es skjema tillater å rapportere to produksjonstyper for samme produksjonsenhet. Ingen
-TSO gjør det. Tre TSO-er møter det samme problemet — anlegg som brenner flere brensler — og
-løser det på tre forskjellige måter, alle med én verdi.**
+**ENTSO-Es skjema tillater å rapportere to produksjonstyper for samme produksjonsenhet. I de tre
+budsonene der samfyring er belagt og målt (FI, PL og NL, 199 enheter), gjør ingen TSO det. Tre
+TSO-er møter det samme problemet — anlegg som brenner flere brensler — og løser det på tre
+forskjellige måter, alle med én verdi.**
 
 ```bash
 pip install -r requirements.txt
-python3 -m src.tell
+export PSRTYPE_DATA=~/khepri-data       # katalogen med a75-avvik/ og finland/, se «Data og kjøring»
+python3 -m src.tell > data/resultat-$(date +%F).txt
+ARBEIDSROT=$PSRTYPE_DATA python3 src/akse4/a73_mot_a75_endelig.py > data/akse4-$(date +%F).txt
+python3 src/styrke.py > data/styrke-systematisk.txt
 python3 -m pytest tests/ -q
 ```
+
+## Data og kjøring
+
+Rådataene følger ikke med. De er ENTSO-E A73 og A75 som XML, hentet 2026-09-12. A73 står ikke på
+ENTSO-Es liste over data som kan brukes fritt under CC BY 4.0, og XML-filene legges derfor ikke ved.
+
+- `src/hent/` har skriptene som hentet dem. De krever et eget token fra ENTSO-E Transparency
+  Platform, lagt som `ENTSOE_API_TOKEN=…` i `~/.config/khepri/entsoe.env` utenfor repoet.
+  Skriptene skriver til `~/khepri-data/`.
+- `data/manifest-raadata.csv` lister de 3 967 dokumentene som er brukt: katalog, fil,
+  dokumenttype, dokument-mRID, `createdDateTime`, domene, periode, sha256 og når fila ble hentet.
+  Et dokument som hentes på nytt, får ny mRID og nytt tidsstempel. Det sammenlignes derfor på
+  innhold, ikke på sjekksum.
+- `PSRTYPE_DATA` peker på katalogen som inneholder `a75-avvik/` og `finland/`. Mangler den, stopper
+  `src/tell.py` med en melding. Utdata skrives til `data/`, eller til `PSRTYPE_UT` hvis den er satt.
+
+```
+$PSRTYPE_DATA/
+  finland/anlegg/a73-raw/        A73 FI, 1 461 døgn 2021–2024
+  a75-avvik/a73-soner/           A73, den 15. i hver måned 2023, per sone
+  a75-avvik/a73-es-sensus/       A73 ES, 365 døgn 2023
+  a75-avvik/a73-plnlcz-sensus/   A73 PL, NL og CZ, 365 døgn 2023
+  a75-avvik/a73-gb-dkca/         A73 GB 1.1.–31.5.2021 og DK kontrollområde 2023
+  a75-avvik/a73-aatte-prove/     A73 fra dekningsprøven, 2019, 2021 og 2023
+  a75-avvik/a75-soner/           A75 per sone og måned
+  a75-avvik/a75-plnlcz-2023/     A75 PL, NL og CZ 2023
+```
+
+`src/tell.py` teller TREFF etter [PREREG-v1.md](PREREG-v1.md) §2.1 med funksjonene i
+`src/kriterier.py`, per dokument, og fører omklassifiseringer (§2.2) for seg. Koden for akse 4
+ligger i `src/akse4/`, sammen med den naive parseren og A03-revisjonen. De avledede filene
+`data/a03-revisjon.txt` og `data/nl_routes.txt` ligger ved.
 
 ---
 
@@ -26,6 +62,10 @@ men **divergerende praksis**.
 Dette er **tre ulike løsninger på et problem uten regel**, ikke tre varianter av samme feil.
 Ingen av dem er den skjemaet faktisk åpner for: to `TimeSeries` for samme enhet, med hver sin
 `psrType`.
+
+Hver av de tre løsningene bygger på ett anlegg i 14.1.B: Połaniec, Amer og EPOR. Rammen med tre
+omgåelser kom i v1.1, etter at CZ falt ut av akse 1. Den er ikke et av utfallene som ble
+spesifisert på forhånd i [PREREG-v1.md](PREREG-v1.md) §6.
 
 ---
 
@@ -51,7 +91,8 @@ enheter.** Konverterte enheter får `Biomass`, ukonverterte får `Hard coal`, ga
 `Fossil Gas` — samme verk, samme døgn, samme dokument.
 
 **Hullet er dermed ikke manglende enhetsoppløsning. Hullet er brenselsblanding inne i én
-enhet.** Det er den ene situasjonen skjemaet har en mekanisme for, og den ene ingen bruker.
+enhet.** Skjemaet har ingen begrensning mot nettopp den situasjonen, og ingen TSO i de målte
+sonene bruker den.
 
 ---
 
@@ -77,12 +118,34 @@ her fordi de ble målt, ikke fordi de teller.
 
 ### Sensus mot stikkprøve
 
-**ES, 365 av 365 døgn 2023** mot tolv døgn: **begge fant nøyaktig de samme elleve enhetene**,
-deteksjonsrate 100 %, og **null treff i begge**. PL og NL er siden kjørt som sensus over alle
-365 døgn i 2023 og gir samme svar som tolvdøgnsutvalget ga: null.
+**ES, 365 av 365 døgn 2023** mot tolv døgn: **begge fant de samme elleve omklassifiserte
+enhetene** (174 enheter i sensusen, 173 i de tolv døgnene) og **null treff i begge**. Tellingen
+står i SENSUS-blokken i `data/resultat-2026-12-18.txt`. PL og NL er siden kjørt som sensus over
+alle 365 døgn i 2023 og gir samme svar som tolvdøgnsutvalget ga: null.
 
-Stikkprøvens bomrate er regnet før måling og ført i [PREREG-v1.md](PREREG-v1.md) §3 —
-**0,024 %** ved 50 % døgndekning, **96,8 %** ved ett døgn.
+De to kontrollene viser at utvalget fanger en omklassifisering som varer i over ti måneder, og at
+enhetstallene står seg. De sier ingenting om styrken mot samtidig dobbeltføring, som aldri er
+observert.
+
+Bomraten i [PREREG-v1.md](PREREG-v1.md) §3 er regnet for tolv tilfeldige døgn. Utvalget er
+systematisk, den 15. i hver måned, og `src/styrke.py` regner bomraten for utvalget slik det ble
+trukket (`data/styrke-systematisk.txt`):
+
+| Fenomenets varighet | tolv tilfeldige døgn (§3) | den 15. i hver måned |
+|---|---:|---:|
+| 1 døgn | 96,8 % | **96,7 %** |
+| 7 døgn | 79,3 % | **77,0 %** |
+| 30 døgn | 35,7 % | **1,9 %** |
+
+Tabellen over andel døgn med dobbeltføring (**0,024 %** ved 50 %) er den samme for begge utvalg
+når døgnene er spredt uavhengig av hverandre.
+
+**Hva som er låst når.** [PREREG-v1.md](PREREG-v1.md) ble committet 2026-09-12 kl. 13:25:41 UTC
+(8720f97), 2 min 29 s før commiten som frøs funnet (ab23309). Commit-tidene setter forfatteren
+selv. Det første eksterne tidsstempelet er Zenodo v1.0.0, 2026-09-12 kl. 13:40:25 UTC, og den
+posten har plan og funn sammen. Det som er belagt, er at kriteriene ble låst før funnet ble
+frosset. Den låste fila inneholder også data som var lest før låsingen; se
+[PREREG-v1-TILLEGG-02.md](PREREG-v1-TILLEGG-02.md).
 
 ---
 
@@ -122,6 +185,13 @@ Normalisert bort:
 Hele enhetens produksjon føres under ett brensel. Samme mekanisme er vist for Alholmens Kraft
 AK 2 i Finland — nå på et annet anlegg, i en annen sone, med en intern referansemåling.
 
+**R = 1,006 er i hovedsak regnskap, ikke en uavhengig måling.** A73 er normalisert til Eneas
+anleggstotal, som allerede inneholder de 252 GWh samfyrt biomasse, og biomasseblokken stemmer
+1:1. Da blir kullblokkene nær 4 870 + 252 av konstruksjonen. Sammenligningen som skiller de to
+hypotesene, er rå A73-total mot Enea: **+2,0 %** mot 6 628 GWh, som har samfyringen med, og
+**+6,0 %** mot 6 377 GWh, som ikke har den. Tabellen sammenligner dessuten blokk 2–7 med A73
+`B1`–`B7`.
+
 ---
 
 ## Samme enhet, to produksjonstyper — i to ulike dataprodukter
@@ -155,8 +225,9 @@ A75 for samme sone og år, summert time for time fra tolv månedsdokumenter:
 **Regnestykket går bare opp hvis Amer 9 ligger i kullkolonnen.** A75s `Biomass`-kolonne er
 194,9 GWh for hele året — Amer 9 alene er 2 657,7. Enheten er ikke der.
 
-Og andelen stemmer med den uavhengige kilden: 3 775,3 / 11 977,5 = **31,5 %**, mot CBS' **31 %
-av den totale energiinnsatsen i kolencentrales**. De to er ikke identiske størrelser —
+Andelen stemmer med CBS' andel: 3 775,3 / 11 977,5 = **31,5 %**, mot CBS' **31 % av den totale
+energiinnsatsen i kolencentrales**. Det er ikke en uavhengig kontroll, for 3 775,3 er også et
+CBS-tall. De to er ikke identiske størrelser —
 CBS måler innsats, dette måler utbytte, og de faller sammen bare hvis brenslene omdannes med
 lik virkningsgrad — men de peker på samme tall.
 
@@ -164,15 +235,20 @@ lik virkningsgrad — men de peker på samme tall.
 enhetsdatasett fører som biomasse. Det er ikke samfyring inne i én enhet; det er to
 dataprodukter fra samme leverandør som ikke er enige om hva enheten brenner.
 
-### Amer 9 står alene
+### Én tilskrivbar uenighet: Amer 9
 
-Observasjonen er generalisert til en test, og testen er kjørt på alt som finnes på disk.
+Observasjonen er generalisert til en test, og testen er kjørt på alt som finnes på disk. Koden
+ligger i `src/akse4/`, og utskriften av siste kjøring i `data/akse4-2026-12-18.txt`.
 
 Per sone, år og `psrType`: summer A73 over alle enheter og timer, sammenlign med A75s kolonne.
 A73 dekker bare enheter på 100 MW eller mer, så **A73 ≤ A75 er normalen og ikke et funn**.
 Funnet er kolonner der A73 *overstiger* A75 — da må minst én enhet ligge et annet sted i A75.
 
-Tre kriterier, alle fastsatt før dommen:
+Tre kriterier. De er fastsatt og justert på de samme dataene som dommen bygger på: kravet om
+entydighet kom etter Bełchatów-tilfellet, kravet om at gapet skal finnes fra før kom etter
+Solina-tilfellet, og terskelen i kriterium 2 flyttet seg fra 57,0 til 54,7 % med A03-rettelsen i
+v1.3. GB `B10` (56,3 %) består kriterium 2 bare med den nye terskelen. Kriteriene står ikke i
+noen datert fil fra før dommen.
 
 1. **kildekolonne** — A73-summen overstiger A75-kolonnen.
 2. **vedvarenhet** — A73 > 1,02 × A75 i mer enn **54,7 %** av timene. Terskelen er ikke valgt,
@@ -180,6 +256,9 @@ Tre kriterier, alle fastsatt før dommen:
    Fordelingen der har median **0,0 %** og 90-persentil 3,8 %.
 3. **entydig tilskrivning** — nøyaktig **én** (enhet, målkolonne) lukker 90–110 % av et
    *eksisterende* gap i målkolonnen og lander innenfor 2 %.
+
+Bare terskelen på 54,7 % er utledet av støyen. Faktoren 1,02 i kriterium 2, båndet 90–110 % og
+grensen på 2 % i kriterium 3 er valgt, ikke målt.
 
 Begge tilleggene til kriterium 3 felte falske treff.
 
@@ -193,7 +272,7 @@ allerede er i overskudd, der flyttingen ikke avstemmer noe. Kriteriet er struktu
 tilskrivning skal lukke et hull, ikke skape et. Etter A03-rettelsen gir testen **null falske
 tilskrivninger** i PL `B12`, der den tidligere illustrasjonen var hentet fra.
 
-**130 (sone, psrType)-par i tolv sone-år:** FI 2021–2024, PL, NL, CZ, ES, AT, BE, IT og PT 2023,
+**130 (sone, psrType)-par i tolv soneperioder (16 sone-år):** FI 2021–2024, PL, NL, CZ, ES, AT, BE, IT og PT 2023,
 DK kontrollområde 2023 og 2019+2021, GB 1.1.–31.5.2021.
 
 **Seks par har A73 > A75. Ett består alle tre.**
@@ -207,8 +286,13 @@ DK kontrollområde 2023 og 2019+2021, GB 1.1.–31.5.2021.
 | PL 2023 | B02 Lignite | 32 108,1 | 31 473,1 | 1,020 | 51,7 % | støy |
 | FI 2021-2024 | B14 Nuclear | 110 690,7 | 110 446,5 | 1,002 | 3,8 % | støy |
 
-**Amer 9 er enkeltstående.** Ingen annen enhet i de tolv sone-årene viser en tilskrivbar uenighet
-mellom A73 og A75. Enheten lukker **98,9 %** av gapet på 2 687,8 GWh i kullkolonnen.
+**Amer 9 er enkeltstående.** Ingen annen enhet i de tolv soneperiodene viser en tilskrivbar
+uenighet mellom A73 og A75. Enheten lukker **98,9 %** av gapet på 2 687,8 GWh i kullkolonnen.
+
+**DK-CA 2023 `B04` består kriterium 1 og 2, men lar seg ikke tilskrive én enhet.** Den er ført som
+uavklart; se «Dekningsgrenser». FR er med i stikkprøven for akse 1 (151 enheter), men ikke i
+akse 4: A75 for FR er hentet (`src/hent/hent_a75_fr.py`), men sonen står ikke i listen i
+`src/akse4/a73_mot_a75_endelig.py`.
 
 Testen er også kontrollert for tidsforskyvning: for PL `B02` er middelavviket **2,02 %** ved
 lag 0 mot 6,43 % ved −1 t og 6,52 % ved +1 t. Rasteret er justert riktig.
@@ -237,7 +321,8 @@ hull.** Feilen er ikke ensartet — den avhenger av hvor glisen serien er:
 
 **Vi gikk i den selv.** Parseren som ble skrevet for konsistenstesten summerte oppførte punkter.
 Tallene i v1.1 og v1.2 var derfor for lave. De er rettet her, og den naive versjonen er beholdt
-som `a73_mot_a75_FEIL-naiv.py` i arbeidskatalogen så rettelsen kan etterprøves mot begge.
+som `src/akse4/a73_mot_a75_FEIL-naiv.py` så rettelsen kan etterprøves mot begge. Den ligger også i
+psrtype-arbeidsdokumenter, [10.5281/zenodo.22734405](https://doi.org/10.5281/zenodo.22734405).
 
 **Kontrollen som avgjorde det:** en eldre parser i det finske arbeidet ga 664,18 GWh for
 Alholmens B2 i 2021. A03-ekspansjonen gir **664,2**. To uavhengige implementasjoner møtes når
@@ -251,13 +336,17 @@ den ene rettes — det er den eneste typen bekreftelse som betyr noe her.
 | samme, uten Amer 9 | −22,32 % | **−22,4 %** | står |
 | Połaniec, R på biomasseblokken | 0,999 | **1,000** | står |
 | Połaniec, R mot hele produksjonen | 1,005 | **1,006** | står |
-| par med A73 > A75 | 9 | **6** | to spanske rader falt ut |
+| par med A73 > A75 | 9 | **6** | to spanske rader og NL `B14` falt ut |
 | støygulvets maksimum | 57,0 % | **54,7 %** | terskelen fulgte med |
 | NL karbonintensitet, basis | 552,40 | **551,38** | |
 | NL-effekten | −34,64 / −6,27 % | **−34,53 / −6,26 %** | står |
 | Bełchatów-illustrasjonen | sju enheter, gap 2 100 GWh | **tre av tolv, gap 1 734,8 GWh** | står |
 | rene par i støygulvet | 121 | **124** | står |
 | Solina-illustrasjonen | 68 GWh inn i 31 473 GWh, 0,775 % | **strøket** | var en artefakt |
+
+**Tre par flyttet seg, ikke to.** De to spanske radene og NL `B14 Nuclear`, som hadde ratio
+1,022 i v1.2, har nå A73 ≤ A75. Derfor gikk parene med A73 > A75 fra 9 til 6 og de rene parene fra
+121 til 124.
 
 **Solina-eksempelet er tatt ut i v1.3.1.** Det illustrerte kravet om at gapet skal finnes fra før,
 og det reproduserer ikke etter A03-rettelsen: testen gir nå **null falske tilskrivninger i PL
@@ -275,7 +364,7 @@ samme — testen ble renere, ikke svakere.
 
 ## Regelverkskjeden
 
-**Ingen regel krever det, og ingen regel forbyr det.** Fraværet er dokumentert på tre nivåer.
+**Ingen av de leste reglene krever det eller forbyr det.** Fraværet er dokumentert på tre nivåer.
 
 **1. Forordningen.** Kommisjonsforordning (EU) nr. **543/2013**, EUR-Lex CELEX `32013R0543`.
 Artikkel 16 nr. 1, ordrett:
@@ -295,7 +384,9 @@ forordningskrav.
 
 Klassifiseringen er delegert til ENTSO-Es Manual of Procedures.
 
-**3. Manualen.** Lest i sin helhet. Ingen av tolv flerbrenselstermer forekommer.
+**3. Manualen.** Ett dokument fra Manual of Procedures (42 444 tegn), lest i sin helhet. Ingen av
+tolv flerbrenselstermer forekommer. Manual of Procedures har flere deler, og de andre er ikke lest.
+Det er heller ikke prøvd om plattformens validering godtar to `psrType` for én enhet.
 
 | | forordning 543/2013 | Manual of Procedures |
 |---|---:|---:|
@@ -416,14 +507,14 @@ vind/vann 26, biomasse og avfall 0 gCO2eq/kWh).
 
 | Sone | A75 total | som den står | korrigert | differanse | | flyttet |
 |---|---:|---:|---:|---:|---|---:|
-| **NL** | 108 789,1 GWh | **551,38** | 516,85 | **−34,53 g/kWh** | **−6,26 %** | 3 775 GWh |
-| NL, nedre | | | 519,12 | −32,26 g/kWh | −5,85 % | 3 527 GWh |
+| **NL** | 108 789,1 GWh | **551,38** | 516,85 | **−34,53 g/kWh** | (−6,26 %) | 3 775 GWh |
+| NL, nedre | | | 519,12 | −32,26 g/kWh | (−5,85 %) | 3 527 GWh |
 | **PL** | 153 259,9 GWh | **713,71** | 712,08 | **−1,64 g/kWh** | **−0,23 %** | 252 GWh |
 
 Differansen i g/kWh er uavhengig av resten av miksen: Δ = −(995 − 0) · X / total. Bare prosenten
 avhenger av basis.
 
-**NL-tallet hviler på tre uavhengige veier:**
+**NL-tallet hviler på tre veier som alle bygger på CBS:**
 
 | | GWh |
 |---|---:|
@@ -440,7 +531,9 @@ er 0,16 % av polsk produksjon.
 
 **Grense ved NL-beregningen:** NLs A75 bærer ikke en brukbar brenselsmiks uansett samfyring.
 `B20 Other` er **35,2 %** av kolonnen, og `B16 Solar` er 547,2 GWh mot OWIDs 21 150 GWh for samme
-år. De absolutte CI-verdiene for NL er derfor ikke meningsfulle. Differansen er det.
+år. De absolutte CI-verdiene for NL er derfor ikke meningsfulle. Differansen i g/kWh er det, og
+effekten oppgis derfor i g/kWh. Prosentene for NL i tabellen regnes av en basis som ikke er
+meningsfull, og står i parentes.
 
 ---
 
@@ -461,7 +554,7 @@ med kode 999 er 968 B; alt over er innhold.
 | SE3 | `10Y1001A1001A46L` | nei | nei | nei |
 
 **Danmark publiserer A73** — men under **kontrollområde-domenet `10Y1001A1001A796`**, ikke under
-budsonene. `DK-CA-2023-01-15.xml` gir 22 navngitte enheter, 0 med mer enn én `psrType`:
+budsonene. `DK-CA-2023-01-15.xml` gir 15 navngitte enheter og seks havvindparker, 0 med mer enn én `psrType`:
 Amagerværket 3 (`Hard coal`) og 4 (`Biomass`), Asnæsværket 2 og 5, Avedøreværket 1 og 2,
 Esbjergværket 3, Fynsværket 7, Nordjyllandsværket 3, Kyndbyværket 21 og 22, Silkeborgværket,
 Skærbækværket 3, Studstrupværket 3 og 4, samt seks havvindparker.
@@ -471,15 +564,16 @@ dokumenter med innhold og 38 tomme**, 268 enheter, 0 treff. Prøven for 15. juni
 tom. Dekningen er ujevn også innenfor perioden: januar 21/31, februar 28/28, mars 12/31, april
 25/30, mai 27/31.
 
-**Fem soner er tomme i alle tre testede år:** DE-LU, DE-AT-LU, IE_SEM, SE3 og de tre danske
-budsone-domenene.
+**Fire soner er tomme i alle tre testede år:** DE-LU, DE-AT-LU, IE_SEM og SE3. De tre danske
+budsone-domenene er også tomme; Danmark publiserer under kontrollområdet.
 
 **Anlegg under terskelen kan ikke nås.** Artikkel 16(1)(a) gjelder genereringsenheter på 100 MW
 eller mer. Det er ikke en svakhet ved metoden, men en grense for hva A73 i det hele tatt
 inneholder — og den felte Tsjekkia, se under.
 
-**Stikkprøven har ingen styrke mot korte hendelser.** 96,8 % bomrate mot et éndøgnsfenomen.
-PL, NL, FI og ES er derfor kjørt som sensus.
+**Stikkprøven har ingen styrke mot korte hendelser.** 96,7 % bomrate mot et éndøgnsfenomen med
+utvalget slik det ble trukket (96,8 % i PREREG §3, regnet for tilfeldige døgn). PL, NL, FI og ES
+er derfor kjørt som sensus.
 
 **Påstanden om at spansk A75 er publisert ufullstendig er trukket.** Den sto i v1.1 og v1.2
 og var vår egen parsefeil — se «Trappekurven» under. Korrekt lest gir spansk kjernekraft
@@ -500,8 +594,10 @@ tilfelle på aksen *vedvarende feilklassifisering uten typeendring*.
 
 ## Hva som falt underveis
 
-Fem påstander fra forarbeidet og fra v1.0.0 er trukket, og v1.3.2 retter tall som var regnet på
-feil grunnlag. De står her fordi de ellers ville blitt gjentatt.
+Ni påstander er trukket, tre fra forarbeidet og seks fra publiserte versjoner: de tre fra v1.0.0
+under, påstanden om spansk A75 og Solina-illustrasjonen (begge under «Trappekurven») og dekningen
+av GB-tellingen (under, v1.3.2). I tillegg retter v1.3.2 tall som var regnet på feil grunnlag. De
+står her fordi de ellers ville blitt gjentatt. Artikkelen, arXiv:2609.16152, fører de samme ni.
 
 ### Rettet 2026-11-06, i v1.3.2
 
@@ -514,12 +610,14 @@ feil grunnlag. De står her fordi de ellers ville blitt gjentatt.
 **v1.0.0 skrev: «Åtte soner publiserer ikke A73 i det hele tatt: DE-LU, DE-AT-LU, DK1, DK2, DK,
 GB, IE_SEM, SE3».** Det stemmer for de tre danske budsone-domenene, men **ikke for Danmark**:
 kontrollområdet `10Y1001A1001A796` publiserer A73 i 2019, 2021 og 2023. Og **ikke for GB**, som
-publiserte til og med 31. mai 2021 — fire måneder inne i vinduet 2021–2024. Fem soner står
-igjen, ikke åtte.
+publiserte til og med 31. mai 2021 — fire måneder inne i vinduet 2021–2024. Fire soner og de tre
+danske budsone-domenene står igjen. Påstanden står også i den låste [PREREG-v1.md](PREREG-v1.md)
+§5.1, og [PREREG-v1-TILLEGG-02.md](PREREG-v1-TILLEGG-02.md) merker den som feil.
 
 **v1.0.0 skrev: «Drax er utenfor rekkevidde … kan ikke undersøkes — verken for å bekrefte eller
 avkrefte».** Feil. Drax ligger i A73 for 2019 og januar–mai 2021, med seks enheter og tre
-produksjonstyper. Se «Enhetsoppløsningen virker». Funnet ble sterkere, ikke svakere.
+produksjonstyper. Se «Enhetsoppløsningen virker». Funnet ble sterkere, ikke svakere. Også denne
+påstanden står i den låste PREREG-v1.md, §5.2, og TILLEGG-02 merker den som feil.
 
 **v1.0.0 talte CZ som belagt sone med 39 enheter.** ČEZs to dokumenterte samfyringsanlegg er
 **Hodonín** (1× 50 MW + 1× 57 MW) og **Poříčí II** (3× 55 MW). **Alle genereringsenhetene er
@@ -542,6 +640,10 @@ tidsakse 0. XSD-beviset står; den empiriske støtten gjorde ikke.
 **Ni soner ble ubelagte fordi kilden var fra 2017.** Et tidligere utkast talte 879 enheter i ti
 soner. Belegget for de ni ikke-finske var Embers *«Something nasty in the woodshed»* — **datert
 6. oktober 2017, med 2015-tall**. Etter [PREREG-v1.md](PREREG-v1.md) §2.3 teller den ikke.
+
+**Regelverkssvikt som årsak.** Påstanden om at forordning 543/2013 krever publisering uten plikt
+til revisjon, forutsatte treff i mange land. På registeraksen er etterlevelsen ikke systematisk
+mangelfull; mangelen ligger hos én dataleverandør.
 
 ---
 
@@ -655,7 +757,8 @@ omklassifisering over tid.** Ikke observasjonen, og ikke metoden.
 
 | | DOI |
 |---|---|
-| **Denne versjonen** (v1.3.2) | [10.5281/zenodo.22726238](https://doi.org/10.5281/zenodo.22726238) (konsept-DOI; versjons-DOI-en tildeles ved publisering) |
+| **Denne versjonen** (v1.4.0) | [10.5281/zenodo.22726238](https://doi.org/10.5281/zenodo.22726238) (konsept-DOI) |
+| Forrige versjon (v1.3.2) | [10.5281/zenodo.24019534](https://doi.org/10.5281/zenodo.24019534) |
 | Forrige versjon (v1.3.1) | [10.5281/zenodo.22733391](https://doi.org/10.5281/zenodo.22733391) |
 | Forrige versjon (v1.3.0) | [10.5281/zenodo.22733096](https://doi.org/10.5281/zenodo.22733096) |
 | Forrige versjon (v1.2.0) | [10.5281/zenodo.22729193](https://doi.org/10.5281/zenodo.22729193) |
@@ -666,9 +769,16 @@ omklassifisering over tid.** Ikke observasjonen, og ikke metoden.
 Konsept-DOI-en peker alltid på nyeste versjon; versjons-DOI-ene endrer seg ikke. **Sitér
 versjons-DOI-en når et tall skal kunne etterprøves.**
 
+Beslektet: artikkelen [arXiv:2609.16152](https://arxiv.org/abs/2609.16152), arbeidsdokumentene
+[psrtype-arbeidsdokumenter](https://doi.org/10.5281/zenodo.22734405), registeret
+[kapregister](https://doi.org/10.5281/zenodo.22722721) og
+[MS-2](https://doi.org/10.5281/zenodo.24014891), der `nl_routes.py` og `nl_routes.txt` kommer fra
+(v1.2, [10.5281/zenodo.24016061](https://doi.org/10.5281/zenodo.24016061)).
+
 **Ingen tidligere versjon er trukket.** Den er frysingsøyeblikket, og Zenodo-posten for den røres ikke.
 Rettelsene over står som daterte merknader, ikke som sletting. Kriteriefila `PREREG-v1.md` er
-uendret i begge versjoner, `sha256 e722a60e3edf2dd843d6c3149f4d8a02f734b0905b5ed4f45e13b208e52e95db`.
+uendret i alle versjoner, `sha256 e722a60e3edf2dd843d6c3149f4d8a02f734b0905b5ed4f45e13b208e52e95db`.
+Rettelser til den og til `PREREG-v1-TILLEGG-01.md` står i `PREREG-v1-TILLEGG-02.md`.
 
 ## Lisens
 
