@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Endelig konsistenstest A73 mot A75. Tre kriterier, alle maalt foer bruk.
+"""Endelig konsistenstest A73 mot A75. Tre kriterier.
 
  K1 kildekolonne: A73-summen overstiger A75-kolonnen for samme psrType.
  K2 vedvarenhet : A73 > 1,02 x A75 i mer enn 54,7 % av timene. Terskelen er
@@ -7,6 +7,13 @@
  K3 tilskrivning: NOEYAKTIG EN (enhet, maalkolonne) lukker 90-110 % av et
                   eksisterende gap i maalkolonnen og lander innenfor 2 %.
                   Uten unikhet er tilskrivningen ikke identifisert.
+
+Terskelen 54,7 % er utledet av stoey. Faktoren 1,02, baandet 90-110 % og
+grensen 2 % er valgt (PREREG-v1-TILLEGG-02.md T2.6).
+
+Endret 2026-12-18: skriver ut alle tilskrivningspar (ikke bare de tre
+foerste), og dommen for K1+K2 uten unik tilskrivning heter «ikke tilskrevet»
+(var «A75-defekt»).
 """
 import sys, pathlib, statistics
 from collections import defaultdict
@@ -86,8 +93,8 @@ if __name__=="__main__":
         par=x.get('par',[])
         k2 = x['v']>VEDV_TERSKEL
         k3 = len(par)==1
-        dom = 'TREFF' if (k2 and k3) else ('A75-defekt' if k2 else 'støy')
+        dom = 'TREFF' if (k2 and k3) else ('ikke tilskrevet' if k2 else 'støy')
         print(f"  {x['sone']:<13}{x['psr']+' '+KODE[x['psr']]:<22}{x['a']/1000:11,.1f}{x['b']/1000:11,.1f}"
               f"{x['r']:8.3f}{x['v']:8.1%}  {'ja' if k2 else 'nei':<4}{(str(len(par))+' par'):<5} {dom}")
-        for nm,u,q,gap,l,land in par[:3]:
+        for nm,u,q,gap,l,land in par:
             print(f"        {nm} {u/1000:,.1f} GWh -> {q} {KODE[q]}: gap {gap/1000:,.1f}, lukker {l:.1%}, lander {land:+.3%}")
