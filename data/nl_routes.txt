@@ -1,0 +1,1 @@
+docs=12 B05=11977.5 route2=0.31*B05=3713.0 route3=B05-8450=3527.5 spread=(max-min)/min=7.03% (max-min)/max=6.56%
