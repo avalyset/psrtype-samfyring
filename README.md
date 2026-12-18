@@ -24,7 +24,7 @@ ENTSO-Es liste over data som kan brukes fritt under CC BY 4.0, og XML-filene leg
   Skriptene skriver til `~/khepri-data/`.
 - `data/manifest-raadata.csv` lister de 3 967 dokumentene som er brukt: katalog, fil,
   dokumenttype, dokument-mRID, `createdDateTime`, domene, periode, sha256 og når fila ble hentet.
-  Et dokument som hentes på nytt, får ny mRID og nytt tidsstempel. Det sammenlignes derfor på
+  Et dokument som hentes på nytt, får ny mRID og nytt tidsstempel, så det sammenlignes på
   innhold, ikke på sjekksum.
 - `PSRTYPE_DATA` peker på katalogen som inneholder `a75-avvik/` og `finland/`. Mangler den, stopper
   `src/tell.py` med en melding. Utdata skrives til `data/`, eller til `PSRTYPE_UT` hvis den er satt.
@@ -64,8 +64,8 @@ Ingen av dem er den skjemaet faktisk åpner for: to `TimeSeries` for samme enhet
 `psrType`.
 
 Hver av de tre løsningene bygger på ett anlegg i 14.1.B: Połaniec, Amer og EPOR. Rammen med tre
-omgåelser kom i v1.1, etter at CZ falt ut av akse 1. Den er ikke et av utfallene som ble
-spesifisert på forhånd i [PREREG-v1.md](PREREG-v1.md) §6.
+omgåelser kom i v1.1, etter at CZ falt ut av akse 1. Den er ikke blant utfallene som ble fastsatt
+på forhånd i [PREREG-v1.md](PREREG-v1.md) §6.
 
 ---
 
@@ -187,7 +187,7 @@ AK 2 i Finland — nå på et annet anlegg, i en annen sone, med en intern refer
 
 **R = 1,006 er i hovedsak regnskap, ikke en uavhengig måling.** A73 er normalisert til Eneas
 anleggstotal, som allerede inneholder de 252 GWh samfyrt biomasse, og biomasseblokken stemmer
-1:1. Da blir kullblokkene nær 4 870 + 252 av konstruksjonen. Sammenligningen som skiller de to
+1:1. Da følger det av normaliseringen at kullblokkene blir nær 4 870 + 252. Sammenligningen som skiller de to
 hypotesene, er rå A73-total mot Enea: **+2,0 %** mot 6 628 GWh, som har samfyringen med, og
 **+6,0 %** mot 6 377 GWh, som ikke har den. Tabellen sammenligner dessuten blokk 2–7 med A73
 `B1`–`B7`.
@@ -291,7 +291,7 @@ uenighet mellom A73 og A75. Enheten lukker **98,9 %** av gapet på 2 687,8 GWh i
 
 **DK-CA 2023 `B04` består kriterium 1 og 2, men lar seg ikke tilskrive én enhet.** Den er ført som
 uavklart; se «Dekningsgrenser». FR er med i stikkprøven for akse 1 (151 enheter), men ikke i
-akse 4: A75 for FR er hentet (`src/hent/hent_a75_fr.py`), men sonen står ikke i listen i
+akse 4. A75 for FR er hentet (`src/hent/hent_a75_fr.py`), mens sonen ikke står i listen i
 `src/akse4/a73_mot_a75_endelig.py`.
 
 Testen er også kontrollert for tidsforskyvning: for PL `B02` er middelavviket **2,02 %** ved
@@ -531,8 +531,8 @@ er 0,16 % av polsk produksjon.
 
 **Grense ved NL-beregningen:** NLs A75 bærer ikke en brukbar brenselsmiks uansett samfyring.
 `B20 Other` er **35,2 %** av kolonnen, og `B16 Solar` er 547,2 GWh mot OWIDs 21 150 GWh for samme
-år. De absolutte CI-verdiene for NL er derfor ikke meningsfulle. Differansen i g/kWh er det, og
-effekten oppgis derfor i g/kWh. Prosentene for NL i tabellen regnes av en basis som ikke er
+år. De absolutte CI-verdiene for NL er derfor ikke meningsfulle. Differansen i g/kWh er det, så
+effekten oppgis i g/kWh. Prosentene for NL i tabellen er regnet av en basis som ikke er
 meningsfull, og står i parentes.
 
 ---
@@ -571,8 +571,8 @@ budsone-domenene er også tomme; Danmark publiserer under kontrollområdet.
 eller mer. Det er ikke en svakhet ved metoden, men en grense for hva A73 i det hele tatt
 inneholder — og den felte Tsjekkia, se under.
 
-**Stikkprøven har ingen styrke mot korte hendelser.** 96,7 % bomrate mot et éndøgnsfenomen med
-utvalget slik det ble trukket (96,8 % i PREREG §3, regnet for tilfeldige døgn). PL, NL, FI og ES
+**Stikkprøven har ingen styrke mot korte hendelser.** Med utvalget slik det ble trukket er
+bomraten 96,7 % mot et éndøgnsfenomen (96,8 % i PREREG §3, regnet for tilfeldige døgn). PL, NL, FI og ES
 er derfor kjørt som sensus.
 
 **Påstanden om at spansk A75 er publisert ufullstendig er trukket.** Den sto i v1.1 og v1.2
@@ -595,8 +595,8 @@ tilfelle på aksen *vedvarende feilklassifisering uten typeendring*.
 ## Hva som falt underveis
 
 Ni påstander er trukket, tre fra forarbeidet og seks fra publiserte versjoner: de tre fra v1.0.0
-under, påstanden om spansk A75 og Solina-illustrasjonen (begge under «Trappekurven») og dekningen
-av GB-tellingen (under, v1.3.2). I tillegg retter v1.3.2 tall som var regnet på feil grunnlag. De
+nedenfor, påstanden om spansk A75 og Solina-illustrasjonen (begge under «Trappekurven») og dekningen
+av GB-tellingen (nedenfor, v1.3.2). I tillegg retter v1.3.2 tall som var regnet på feil grunnlag. De
 står her fordi de ellers ville blitt gjentatt. Artikkelen, arXiv:2609.16152, fører de samme ni.
 
 ### Rettet 2026-11-06, i v1.3.2
@@ -611,7 +611,7 @@ står her fordi de ellers ville blitt gjentatt. Artikkelen, arXiv:2609.16152, f�
 GB, IE_SEM, SE3».** Det stemmer for de tre danske budsone-domenene, men **ikke for Danmark**:
 kontrollområdet `10Y1001A1001A796` publiserer A73 i 2019, 2021 og 2023. Og **ikke for GB**, som
 publiserte til og med 31. mai 2021 — fire måneder inne i vinduet 2021–2024. Fire soner og de tre
-danske budsone-domenene står igjen. Påstanden står også i den låste [PREREG-v1.md](PREREG-v1.md)
+danske budsone-domenene står igjen. Påstanden finnes også i den låste [PREREG-v1.md](PREREG-v1.md)
 §5.1, og [PREREG-v1-TILLEGG-02.md](PREREG-v1-TILLEGG-02.md) merker den som feil.
 
 **v1.0.0 skrev: «Drax er utenfor rekkevidde … kan ikke undersøkes — verken for å bekrefte eller
